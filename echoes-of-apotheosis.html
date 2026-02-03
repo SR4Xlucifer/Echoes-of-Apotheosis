@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Echoes of Apotheosis - The Weaver's Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --solar-gold: #F59E0B;
+            --lunar-teal: #14B8A6;
+            --void-purple: #7C3AED;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at top, #1a1530 0%, #0a0a0f 50%, #000000 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* ===== PREMIUM ANIMATIONS ===== */
+
+        @keyframes aetherFloat {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+                opacity: 0.6;
+            }
+
+            50% {
+                background-position: 100% 50%;
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes shrinePulse {
+
+            0%,
+            100% {
+                box-shadow: inset 0 0 20px rgba(251, 191, 36, 0.2), 0 0 15px rgba(251, 191, 36, 0.15);
+            }
+
+            50% {
+                box-shadow: inset 0 0 30px rgba(251, 191, 36, 0.4), 0 0 25px rgba(251, 191, 36, 0.3);
+            }
+        }
+
+        @keyframes voidMist {
+            0% {
+                background-position: 0% 0%;
+            }
+
+            100% {
+                background-position: 100% 100%;
+            }
+        }
+
+        @keyframes divineHalo {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 0 0 40px rgba(255, 215, 0, 0.3), inset 0 0 20px rgba(255, 215, 0, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(255, 215, 0, 0.7), 0 0 60px rgba(255, 215, 0, 0.5), inset 0 0 30px rgba(255, 215, 0, 0.4);
+            }
+        }
+
+        @keyframes validMovePulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+        }
+
+        @keyframes aetherFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            100% {
+                background-position: 200% 50%;
+            }
+        }
+
+        /* ===== GRID & TILES ===== */
+
+        .game-grid-container {
+            backdrop-filter: blur(12px);
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .obsidian-tile {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: visible;
+        }
+
+        .obsidian-tile:hover {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: rgba(100, 116, 139, 0.4);
+        }
+
+        /* ===== SHRINE EFFECTS ===== */
+
+        .shrine-tile {
+            background: radial-gradient(circle at center, rgba(20, 184, 166, 0.15), transparent 70%),
+                rgba(15, 23, 42, 0.8) !important;
+            border: 1px solid rgba(251, 191, 36, 0.4) !important;
+            animation: shrinePulse 3s ease-in-out infinite;
+        }
+
+        .shrine-tile::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: radial-gradient(circle at center, rgba(251, 191, 36, 0.2), transparent);
+            border-radius: inherit;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        /* ===== PIECE DESIGNS (SVG) ===== */
+
+        .piece-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .piece-solar {
+            filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6));
+        }
+
+        .piece-lunar {
+            filter: drop-shadow(0 0 8px rgba(20, 184, 166, 0.6));
+        }
+
+        .hp-bar-container {
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 3px;
+            background: rgba(55, 65, 81, 0.8);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .hp-bar-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 9999px;
+        }
+
+        .hp-bar-solar {
+            background: linear-gradient(90deg, #F59E0B, #FBBF24);
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+        }
+
+        .hp-bar-lunar {
+            background: linear-gradient(90deg, #14B8A6, #5EEAD4);
+            box-shadow: 0 0 8px rgba(20, 184, 166, 0.6);
+        }
+
+        /* ===== TILE STATES ===== */
+
+        .tile-selected {
+            animation: divineHalo 2s ease-in-out infinite;
+            border-color: rgba(255, 215, 0, 0.8) !important;
+            z-index: 10;
+        }
+
+        .tile-valid-move {
+            background: radial-gradient(circle at center, rgba(20, 184, 166, 0.3), rgba(15, 23, 42, 0.8)) !important;
+            border: 2px solid rgba(20, 184, 166, 0.6) !important;
+            animation: validMovePulse 2s ease-in-out infinite;
+        }
+
+        .tile-valid-move::after {
+            content: '⬡';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            color: rgba(20, 184, 166, 0.4);
+            z-index: 0;
+        }
+
+        /* ===== THE VOID (MIST EFFECT) ===== */
+
+        .tile-void {
+            background: linear-gradient(135deg,
+                    rgba(124, 58, 237, 0.2) 0%,
+                    rgba(88, 28, 135, 0.3) 25%,
+                    rgba(124, 58, 237, 0.2) 50%,
+                    rgba(88, 28, 135, 0.3) 75%,
+                    rgba(124, 58, 237, 0.2) 100%) !important;
+            background-size: 200% 200%;
+            animation: voidMist 8s ease-in-out infinite;
+            border: 1px solid rgba(124, 58, 237, 0.6) !important;
+            cursor: not-allowed !important;
+            position: relative;
+        }
+
+        .tile-void::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(124, 58, 237, 0.4), transparent);
+            animation: aetherFloat 4s ease-in-out infinite;
+        }
+
+        /* ===== GLASSMORPHISM PANELS ===== */
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ===== DOMAIN WEIGHT WITH AETHER FLOW ===== */
+
+        .domain-bar {
+            height: 6px;
+            border-radius: 9999px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .domain-bar-solar {
+            background: linear-gradient(90deg, #F59E0B, #FBBF24, #F59E0B);
+            background-size: 200% 100%;
+        }
+
+        .domain-bar-lunar {
+            background: linear-gradient(90deg, #14B8A6, #5EEAD4, #14B8A6);
+            background-size: 200% 100%;
+        }
+
+        .domain-bar-active {
+            animation: aetherFlow 3s linear infinite;
+        }
+
+        /* ===== TIMER URGENCY ANIMATIONS ===== */
+
+        @keyframes timerWarning {
+
+            0%,
+            100% {
+                color: #EF4444;
+                text-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+            }
+
+            50% {
+                color: #FCA5A5;
+                text-shadow: 0 0 20px rgba(239, 68, 68, 0.9);
+            }
+        }
+
+        @keyframes timerCritical {
+
+            0%,
+            100% {
+                color: #DC2626;
+                text-shadow: 0 0 15px rgba(220, 38, 38, 0.9);
+                transform: scale(1);
+            }
+
+            25% {
+                color: #EF4444;
+                text-shadow: 0 0 25px rgba(239, 68, 68, 1);
+                transform: scale(1.05);
+            }
+
+            50% {
+                color: #F87171;
+                text-shadow: 0 0 30px rgba(248, 113, 113, 1);
+                transform: scale(1.1);
+            }
+
+            75% {
+                color: #EF4444;
+                text-shadow: 0 0 25px rgba(239, 68, 68, 1);
+                transform: scale(1.05);
+            }
+        }
+
+        .timer-warning {
+            animation: timerWarning 1.5s ease-in-out infinite;
+        }
+
+        .timer-critical {
+            animation: timerCritical 0.6s ease-in-out infinite;
+        }
+
+        /* ===== WEAVER OVERLAY ===== */
+
+        .weaver-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .weaver-panel {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        /* ===== SHARD PULSE ANIMATION ===== */
+
+        @keyframes shardPulse {
+            0% {
+                transform: scale(1);
+                color: #A78BFA;
+                text-shadow: 0 0 8px rgba(167, 139, 250, 0.6);
+            }
+
+            50% {
+                transform: scale(1.3);
+                color: #DDD6FE;
+                text-shadow: 0 0 20px rgba(167, 139, 250, 1), 0 0 30px rgba(139, 92, 246, 0.8);
+            }
+
+            100% {
+                transform: scale(1);
+                color: #A78BFA;
+                text-shadow: 0 0 8px rgba(167, 139, 250, 0.6);
+            }
+        }
+
+        .shard-pulse {
+            animation: shardPulse 0.6s ease-in-out;
+        }
+
+        /* ===== SIPHON ANIMATIONS ===== */
+
+        @keyframes siphon-float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes siphonPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(139, 92, 246, 0.6), inset 0 0 15px rgba(139, 92, 246, 0.3);
+                border-color: rgba(139, 92, 246, 0.6);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(139, 92, 246, 1), inset 0 0 25px rgba(139, 92, 246, 0.6);
+                border-color: rgba(167, 139, 250, 1);
+            }
+        }
+
+        .siphon-pulse {
+            animation: siphonPulse 1s ease-in-out;
+        }
+
+        /* ===== CORRUPTED SHRINE EFFECTS ===== */
+
+        @keyframes corruptedPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(139, 92, 246, 0.8),
+                    inset 0 0 15px rgba(0, 0, 0, 0.9);
+                border-color: rgba(88, 28, 135, 0.8);
+                background: linear-gradient(135deg,
+                        rgba(88, 28, 135, 0.4),
+                        rgba(0, 0, 0, 0.8));
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(88, 28, 135, 1),
+                    inset 0 0 25px rgba(0, 0, 0, 1);
+                border-color: rgba(139, 92, 246, 1);
+                background: linear-gradient(135deg,
+                        rgba(139, 92, 246, 0.5),
+                        rgba(0, 0, 0, 0.95));
+            }
+        }
+
+        .shrine-corrupted {
+            animation: corruptedPulse 2.5s ease-in-out infinite !important;
+        }
+
+        /* ===== VOID BURN DAMAGE FLASH ===== */
+
+        @keyframes voidBurnFlash {
+            0% {
+                box-shadow: 0 0 0 rgba(220, 38, 38, 0);
+            }
+
+            25% {
+                box-shadow: 0 0 30px rgba(220, 38, 38, 1),
+                    inset 0 0 20px rgba(220, 38, 38, 0.8);
+                border-color: rgba(220, 38, 38, 1);
+            }
+
+            50% {
+                box-shadow: 0 0 20px rgba(220, 38, 38, 0.7),
+                    inset 0 0 15px rgba(220, 38, 38, 0.5);
+            }
+
+            100% {
+                box-shadow: 0 0 0 rgba(220, 38, 38, 0);
+            }
+        }
+
+        .void-burn-flash {
+            animation: voidBurnFlash 0.8s ease-out;
+        }
+
+        /* ===== FLOATING BADGES ===== */
+
+        .floating-badge {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ===== SOUL ESSENCE ORBS ===== */
+
+        .soul-orb {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #5EEAD4, #14B8A6, #0F766E);
+            box-shadow: 0 0 20px rgba(20, 184, 166, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.4);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .soul-orb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.6), transparent 50%);
+        }
+
+        .soul-orb-depleted {
+            opacity: 0.2;
+            background: radial-gradient(circle at 30% 30%, #475569, #334155, #1E293B);
+            box-shadow: 0 0 5px rgba(71, 85, 105, 0.3);
+        }
+
+        /* ===== EXHAUSTED PIECE (RULE OF ONE) ===== */
+
+        .piece-exhausted {
+            filter: grayscale(80%) opacity(60%);
+            pointer-events: auto;
+            cursor: not-allowed;
+        }
+
+        .piece-exhausted .piece-container {
+            opacity: 0.6;
+        }
+
+        /* ===== SHATTER EFFECT (PIECE DESTRUCTION) ===== */
+
+        @keyframes shatter {
+            0% {
+                background: radial-gradient(circle at center, rgba(239, 68, 68, 0.8), transparent);
+                transform: scale(1);
+            }
+
+            50% {
+                background: radial-gradient(circle at center, rgba(239, 68, 68, 0.4), transparent);
+                transform: scale(1.2);
+            }
+
+            100% {
+                background: radial-gradient(circle at center, rgba(239, 68, 68, 0), transparent);
+                transform: scale(1);
+            }
+        }
+
+        .tile-shatter {
+            animation: shatter 0.5s ease-out;
+        }
+
+        @keyframes screenShake {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            10%,
+            30%,
+            50%,
+            70%,
+            90% {
+                transform: translate(-2px, 2px);
+            }
+
+            20%,
+            40%,
+            60%,
+            80% {
+                transform: translate(2px, -2px);
+            }
+        }
+
+        .screen-shake {
+            animation: screenShake 0.3s ease-in-out;
+        }
+
+        /* ===== VOID WARNING PULSE ===== */
+
+        @keyframes voidWarning {
+
+            0%,
+            100% {
+                box-shadow: inset 0 0 10px rgba(124, 58, 237, 0.3), 0 0 10px rgba(124, 58, 237, 0.2);
+                border-color: rgba(124, 58, 237, 0.4);
+            }
+
+            50% {
+                box-shadow: inset 0 0 20px rgba(124, 58, 237, 0.6), 0 0 20px rgba(124, 58, 237, 0.5);
+                border-color: rgba(124, 58, 237, 0.8);
+            }
+        }
+
+        .void-warning {
+            animation: voidWarning 1.5s ease-in-out infinite;
+        }
+
+        /* ===== RESPONSIVE ===== */
+
+        @media (max-width: 768px) {
+            .game-grid {
+                width: 100%;
+                max-width: 90vw;
+            }
+
+            .obsidian-tile {
+                aspect-ratio: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-white">
+    <div id="app" class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Premium Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-6xl md:text-7xl font-bold mb-2 tracking-wider" style="background: linear-gradient(135deg, #14B8A6 0%, #F59E0B 50%, #14B8A6 100%);
+                       -webkit-background-clip: text;
+                       -webkit-text-fill-color: transparent;
+                       background-clip: text;">
+                Echoes of Apotheosis
+            </h1>
+            <p class="text-teal-300/70 text-lg tracking-widest uppercase">The Weaver's Game of Fate and Dominion</p>
+        </div>
+
+        <!-- Floating Badges (Turn & Void) -->
+        <div class="flex justify-center gap-4 mb-6">
+            <div class="floating-badge text-gray-300">
+                <span class="text-gray-500">Round</span> <span id="turn-badge" class="text-white">1</span>
+            </div>
+            <div class="floating-badge text-purple-300">
+                <span class="text-purple-500">⚫ Void in</span> <span id="void-badge" class="text-purple-200">5</span>
+                <span class="text-purple-500">rounds</span>
+            </div>
+            <div class="floating-badge" id="current-player-badge">
+                <span class="text-amber-400">● Player 1's Turn</span>
+            </div>
+        </div>
+
+        <!-- Game Container -->
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- Main Game Area -->
+            <div class="flex-1 space-y-6">
+                <!-- Soul Essence & Timers -->
+                <div style="display: flex; align-items: center; gap: 2rem; margin-bottom: 1.5rem;">
+                    <!-- Player 1 Timer -->
+                    <div class="glass-panel"
+                        style="padding: 0.75rem 1.5rem; border: 2px solid rgba(245, 158, 11, 0.4); flex: 1;">
+                        <div style="font-size: 0.75rem; color: #FCD34D; margin-bottom: 0.25rem; text-align: center;">
+                            Player 1 Time</div>
+                        <div id="p1-timer"
+                            style="font-family: 'Courier New', monospace; font-size: 1.8rem; font-weight: 700; text-align: center; color: #F59E0B; text-shadow: 0 0 10px rgba(245, 158, 11, 0.5);">
+                            05:00</div>
+                    </div>
+
+                    <!-- Soul Essence (center) -->
+                    <div style="flex: 0 0 auto;">
+                        <div class="text-center mb-2 text-purple-400" style="font-size: 0.9rem; font-weight: 600;">Soul
+                            Essence</div>
+                        <div id="soul-essence" class="flex gap-2 justify-center">
+                            <div class="soul-orb"></div>
+                            <div class="soul-orb"></div>
+                            <div class="soul-orb"></div>
+                        </div>
+                    </div>
+
+                    <!-- Player 2 Timer -->
+                    <div class="glass-panel"
+                        style="padding: 0.75rem 1.5rem; border: 2px solid rgba(20, 184, 166, 0.4); flex: 1;">
+                        <div style="font-size: 0.75rem; color: #5EEAD4; margin-bottom: 0.25rem; text-align: center;">
+                            Player 2 Time</div>
+                        <div id="p2-timer"
+                            style="font-family: 'Courier New', monospace; font-size: 1.8rem; font-weight: 700; text-align: center; color: #14B8A6; text-shadow: 0 0 10px rgba(20, 184, 166, 0.5);">
+                            05:00</div>
+                    </div>
+                </div>
+
+                <!-- Aether Shards Display -->
+                <div style="display: flex; gap: 2rem; margin-bottom: 1.5rem;">
+                    <!-- Player 1 Shards -->
+                    <div class="glass-panel"
+                        style="padding: 0.5rem 1rem; border: 2px solid rgba(139, 92, 246, 0.4); flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                        <div style="font-size: 1.5rem;">💎</div>
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <div style="font-size: 0.7rem; color: #C4B5FD;">Aether Shards</div>
+                            <div id="p1-shards"
+                                style="font-family: 'Courier New', monospace; font-size: 1.3rem; font-weight: 700; color: #A78BFA; text-shadow: 0 0 8px rgba(167, 139, 250, 0.6);">
+                                0</div>
+                        </div>
+                    </div>
+
+                    <!-- Player 2 Shards -->
+                    <div class="glass-panel"
+                        style="padding: 0.5rem 1rem; border: 2px solid rgba(139, 92, 246, 0.4); flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                        <div style="font-size: 1.5rem;">💎</div>
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <div style="font-size: 0.7rem; color: #C4B5FD;">Aether Shards</div>
+                            <div id="p2-shards"
+                                style="font-family: 'Courier New', monospace; font-size: 1.3rem; font-weight: 700; color: #A78BFA; text-shadow: 0 0 8px rgba(167, 139, 250, 0.6);">
+                                0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Domain Weight Bars (Elegant) -->
+                <div class="glass-panel">
+                    <div class="space-y-4">
+                        <!-- Player 1 Domain -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-600">
+                                    </div>
+                                    <span class="text-amber-400 text-sm font-semibold tracking-wider">PLAYER 1
+                                        DOMAIN</span>
+                                </div>
+                                <span id="p1-weight" class="text-amber-300 font-bold text-lg">20</span>
+                            </div>
+                            <div class="bg-slate-700/30 rounded-full h-1.5 overflow-hidden">
+                                <div id="p1-bar" class="domain-bar domain-bar-solar domain-bar-active"
+                                    style="width: 100%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Player 2 Domain -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-gradient-to-r from-teal-400 to-teal-600"></div>
+                                    <span class="text-teal-400 text-sm font-semibold tracking-wider">PLAYER 2
+                                        DOMAIN</span>
+                                </div>
+                                <span id="p2-weight" class="text-teal-300 font-bold text-lg">20</span>
+                            </div>
+                            <div class="bg-slate-700/30 rounded-full h-1.5 overflow-hidden">
+                                <div id="p2-bar" class="domain-bar domain-bar-lunar" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Board -->
+                <div class="flex justify-center">
+                    <div id="game-board" class="game-grid game-grid-container grid grid-cols-7 gap-1 p-4 rounded-2xl">
+                        <!-- Tiles will be generated here -->
+                    </div>
+                </div>
+
+                <!-- End Turn Button -->
+                <div class="glass-panel">
+                    <div class="flex items-center justify-center">
+                        <button id="end-turn-btn" class="px-8 py-3 rounded-xl font-bold text-lg tracking-wider uppercase
+                                   bg-gradient-to-r from-teal-500 via-amber-500 to-teal-500
+                                   hover:from-teal-400 hover:via-amber-400 hover:to-teal-400
+                                   transition-all duration-300 transform hover:-translate-y-1
+                                   shadow-lg hover:shadow-2xl hover:shadow-teal-500/50
+                                   border border-white/20">
+                            End Turn
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Piece Legend -->
+                <div class="glass-panel">
+                    <h3 class="text-lg font-bold mb-3 text-center text-teal-300 tracking-wider">THE DIVINE COHORT</h3>
+                    <div class="grid grid-cols-5 gap-3 text-center text-sm">
+                        <div>
+                            <svg width="32" height="32" viewBox="0 0 32 32" class="mx-auto mb-1">
+                                <polygon points="16,4 24,16 16,28 8,16" fill="none" stroke="#F59E0B" stroke-width="2" />
+                                <circle cx="16" cy="16" r="3" fill="#F59E0B" opacity="0.6" />
+                            </svg>
+                            <div class="font-semibold text-teal-200">Thrall</div>
+                            <div class="text-xs text-gray-400">HP:1 | 1 DMG | Omnidirectional</div>
+                        </div>
+                        <div>
+                            <svg width="32" height="32" viewBox="0 0 32 32" class="mx-auto mb-1">
+                                <rect x="6" y="6" width="20" height="20" fill="none" stroke="#F59E0B"
+                                    stroke-width="2" />
+                                <rect x="10" y="10" width="12" height="12" fill="none" stroke="#F59E0B"
+                                    stroke-width="1.5" />
+                            </svg>
+                            <div class="font-semibold text-teal-200">Sentinel</div>
+                            <div class="text-xs text-gray-400">HP:2 | Rank:2</div>
+                        </div>
+                        <div>
+                            <svg width="32" height="32" viewBox="0 0 32 32" class="mx-auto mb-1">
+                                <polygon points="16,4 22,14 28,16 22,18 16,28 10,18 4,16 10,14" fill="none"
+                                    stroke="#F59E0B" stroke-width="2" />
+                            </svg>
+                            <div class="font-semibold text-teal-200">Harbinger</div>
+                            <div class="text-xs text-gray-400">HP:3 | Rank:3</div>
+                        </div>
+                        <div>
+                            <svg width="32" height="32" viewBox="0 0 32 32" class="mx-auto mb-1">
+                                <line x1="16" y1="4" x2="16" y2="28" stroke="#F59E0B" stroke-width="3" />
+                                <line x1="8" y1="4" x2="24" y2="4" stroke="#F59E0B" stroke-width="2" />
+                                <circle cx="16" cy="8" r="5" fill="none" stroke="#F59E0B" stroke-width="1.5"
+                                    opacity="0.6" />
+                            </svg>
+                            <div class="font-semibold text-teal-200">Archon</div>
+                            <div class="text-xs text-gray-400">HP:4 | Rank:4</div>
+                        </div>
+                        <div>
+                            <svg width="32" height="32" viewBox="0 0 32 32" class="mx-auto mb-1">
+                                <polygon points="16,6 20,12 26,14 20,16 18,22 16,16 14,22 12,16 6,14 12,12" fill="none"
+                                    stroke="#F59E0B" stroke-width="2" />
+                                <circle cx="16" cy="14" r="4" fill="#F59E0B" opacity="0.4" />
+                                <circle cx="16" cy="14" r="2" fill="#FBBF24" />
+                            </svg>
+                            <div class="font-semibold text-teal-200">Avatar</div>
+                            <div class="text-xs text-gray-400">HP:5 | Rank:5</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar - Glass Panels -->
+            <div class="lg:w-80 space-y-4">
+                <!-- The Five Pillars -->
+                <div class="glass-panel">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-purple-300 tracking-wider">THE FIVE PILLARS</h3>
+                        <button id="toggle-pillars" class="text-xs text-purple-400 hover:text-purple-200 transition">
+                            Toggle
+                        </button>
+                    </div>
+                    <div id="pillars-content" class="space-y-3 text-sm">
+                        <!-- Player 1 Pillars -->
+                        <div class="bg-amber-900/20 p-3 rounded-lg border border-amber-500/20">
+                            <div class="font-semibold text-amber-400 mb-2 tracking-wide">Player 1</div>
+                            <div class="space-y-1 text-xs">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">⚔️ Lethality</span>
+                                    <span id="p1-lethality" class="text-amber-300 font-bold">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">🎭 Cunning</span>
+                                    <span id="p1-cunning" class="text-amber-300 font-bold">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">🛡️ Resilience</span>
+                                    <span id="p1-resilience" class="text-amber-300 font-bold">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">👁️ Authority</span>
+                                    <span id="p1-authority" class="text-amber-300 font-bold">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">💔 Sacrifice</span>
+                                    <span id="p1-sacrifice" class="text-amber-300 font-bold">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Player 2 Pillars -->
+                        <div class="bg-teal-900/20 p-3 rounded-lg border border-teal-500/20">
+                            <div class="font-semibold text-teal-400 mb-2 tracking-wide">Player 2</div>
+                            <div class="space-y-1 text-xs">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">⚔️ Lethality</span>
+                                    <span id="p2-lethality" class="text-teal-300 font-bold">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">🎭 Cunning</span>
+                                    <span id="p2-cunning" class="text-teal-300 font-bold">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">🛡️ Resilience</span>
+                                    <span id="p2-resilience" class="text-teal-300 font-bold">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">👁️ Authority</span>
+                                    <span id="p2-authority" class="text-teal-300 font-bold">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">💔 Sacrifice</span>
+                                    <span id="p2-sacrifice" class="text-teal-300 font-bold">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MEMORIES & ECHOES Inventory -->
+                    <div class="glass-panel">
+                        <h3 class="text-sm font-bold mb-3 text-purple-300 tracking-wider">📦 MEMORIES & ECHOES</h3>
+
+                        <!-- Player 1 Inventory -->
+                        <div class="mb-3">
+                            <div class="text-xs text-amber-400 mb-2 font-semibold">Player 1</div>
+                            <div id="p1-inventory" class="grid grid-cols-3 gap-2 min-h-[60px]">
+                                <!-- Items populated by updateInventoryUI() -->
+                            </div>
+                        </div>
+
+                        <!-- Player 2 Inventory -->
+                        <div>
+                            <div class="text-xs text-teal-400 mb-2 font-semibold">Player 2</div>
+                            <div id="p2-inventory" class="grid grid-cols-3 gap-2 min-h-[60px]">
+                                <!-- Items populated by updateInventoryUI() -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Game Log -->
+                    <div class="glass-panel max-h-96 overflow-y-auto">
+                        <h3 class="text-lg font-bold mb-2 text-gray-300 tracking-wider">CHRONICLE OF FATE</h3>
+                        <div id="game-log" class="space-y-1 text-xs text-gray-400">
+                            <div>Game initiated. May the Weaver guide your hand.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Siphon Power Button (appears when condition is met) -->
+            <div id="siphon-button-container" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-40"
+                style="display: none;">
+                <button onclick="performSiphon()"
+                    class="px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300" style="
+                    background: linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(167, 139, 250, 0.9));
+                    border: 2px solid rgba(216, 180, 254, 0.6);
+                    color: #FFF;
+                    text-shadow: 0 0 10px rgba(139, 92, 246, 0.8);
+                    box-shadow: 0 0 30px rgba(139, 92, 246, 0.5), 0 10px 20px rgba(0, 0, 0, 0.3);
+                    animation: siphon-float 2s ease-in-out infinite;
+                " onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 0 40px rgba(139, 92, 246, 0.8), 0 15px 30px rgba(0, 0, 0, 0.4)';"
+                    onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 0 30px rgba(139, 92, 246, 0.5), 0 10px 20px rgba(0, 0, 0, 0.3)';">
+                    ✨ SIPHON POWER ✨
+                    <div style="font-size: 0.7rem; margin-top: 0.25rem; opacity: 0.9;">Costs: 25💎 + 1AP</div>
+                </button>
+            </div>
+
+            <!-- Weaver's Message Overlay -->
+            <div id="weaver-overlay" class="weaver-overlay hidden">
+                <div class="weaver-panel">
+                    <div class="text-purple-200 mb-4"
+                        style="font-family: 'Playfair Display', serif; font-size: 1.5rem;">
+                        MESSAGE FROM THE WEAVER</div>
+                    <div id="weaver-message" class="text-gray-200 mb-6"
+                        style="white-space: pre-line; font-size: 1.1rem; line-height: 1.8;"></div>
+                    <div id="weaver-actions" class="flex gap-4 justify-center"></div>
+                </div>
+            </div>
+
+            <!-- Trial Result Overlay -->
+            <div id="trial-result-overlay"
+                style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.95); z-index: 10000; backdrop-filter: blur(10px);">
+                <div
+                    style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 700px; background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9)); backdrop-filter: blur(20px); border: 2px solid rgba(139, 92, 246, 0.3); border-radius: 20px; padding: 3rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);">
+
+                    <!-- Title -->
+                    <div id="result-title"
+                        style="font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 700; text-align: center; margin-bottom: 2rem; background: linear-gradient(135deg, #F59E0B, #14B8A6); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    </div>
+
+                    <!-- Verdict -->
+                    <div id="result-verdict"
+                        style="font-size: 1.2rem; color: #E5E7EB; text-align: center; margin-bottom: 2rem; line-height: 1.8;">
+                    </div>
+
+                    <!-- Five Pillars Stats -->
+                    <div
+                        style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 15px; padding: 2rem; margin-bottom: 2rem;">
+                        <div
+                            style="font-family: 'Playfair Display', serif; font-size: 1.3rem; color: #A78BFA; text-align: center; margin-bottom: 1.5rem;">
+                            THE FIVE PILLARS</div>
+                        <div id="pillars-display"
+                            style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                        </div>
+                    </div>
+
+                    <!-- Lineage Prediction -->
+                    <div id="lineage-prediction"
+                        style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(59, 130, 246, 0.1)); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; text-align: center;">
+                    </div>
+
+                    <!-- Actions -->
+                    <div style="display: flex; gap: 1rem; justify-content: center;">
+                        <button id="restart-trial-btn"
+                            style="padding: 0.75rem 2rem; background: linear-gradient(135deg, #14B8A6, #F59E0B); border: none; border-radius: 10px; color: white; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(20, 184, 166, 0.4);"
+                            onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 6px 20px rgba(20, 184, 166, 0.6)'"
+                            onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 15px rgba(20, 184, 166, 0.4)'">⚔️
+                            RESTART TRIAL</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Game Constants
+            const BOARD_SIZE = 7;
+            const INITIAL_SOUL_ESSENCE = 3;
+            const VOID_ROUND_INTERVAL = 5;  // Every 5 rounds (not turns!)
+            const MAX_DOMAIN_WEIGHT = 20;
+            const INITIAL_TIME = 300;  // 5 minutes in seconds
+
+            // Aether Shard Rewards (Kill Shards)
+            const SHARD_REWARDS = {
+                THRALL: 10,
+                SENTINEL: 10,
+                HARBINGER: 25,
+                ARCHON: 25,
+                AVATAR: 100,
+                SHRINE: 5  // Per turn holding shrine
+            };
+
+            // Siphoning of the Shrine
+            const BUFF_COST = 25;  // Reduced cost!
+            const BUFF_TYPES = ['TIME', 'ATTACK', 'HEAL'];
+            const MAX_INVENTORY_SIZE = 3;
+
+            // Item Types
+            const ITEM_TYPES = {
+                MINOR_MEMORY: {
+                    id: 'MINOR_MEMORY',
+                    name: 'Memory of Speed',
+                    icon: '📜',
+                    cost: 15,
+                    effect: 'RANGE',
+                    description: '+1 Range for one turn'
+                },
+                GREATER_MEMORY_DMG: {
+                    id: 'GREATER_MEMORY_DMG',
+                    name: 'Memory of Power',
+                    icon: '📜',
+                    cost: 25,
+                    effect: 'DAMAGE',
+                    description: '+2 DMG next strike'
+                },
+                MEMORY_HEAL: {
+                    id: 'MEMORY_HEAL',
+                    name: 'Memory of Restoration',
+                    icon: '📜',
+                    cost: 20,
+                    effect: 'HEAL',
+                    description: 'Restore +2 HP'
+                },
+                ECHO_THRALL: {
+                    id: 'ECHO_THRALL',
+                    name: 'Echo of the Fallen',
+                    icon: '👻',
+                    cost: 30,
+                    effect: 'SUMMON_THRALL',
+                    description: 'Summon a Thrall'
+                },
+                ECHO_SENTINEL: {
+                    id: 'ECHO_SENTINEL',
+                    name: 'Echo of the Guardian',
+                    icon: '👻',
+                    cost: 40,
+                    effect: 'SUMMON_SENTINEL',
+                    description: 'Summon a Sentinel'
+                },
+                ECHO_HARBINGER: {
+                    id: 'ECHO_HARBINGER',
+                    name: 'Godly Echo',
+                    icon: '👻',
+                    cost: 50,
+                    effect: 'SUMMON_HARBINGER',
+                    description: 'Summon a Harbinger'
+                }
+            };
+
+            // Loot Drop Tables
+            const LOOT_TABLES = {
+                THRALL: [
+                    { item: ITEM_TYPES.MINOR_MEMORY, chance: 0.3 }
+                ],
+                SENTINEL: [
+                    { item: ITEM_TYPES.MINOR_MEMORY, chance: 0.3 }
+                ],
+                HARBINGER: [
+                    { item: ITEM_TYPES.GREATER_MEMORY_DMG, chance: 0.4 },
+                    { item: ITEM_TYPES.MEMORY_HEAL, chance: 0.1 },
+                    { item: ITEM_TYPES.ECHO_THRALL, chance: 0.1 }
+                ],
+                ARCHON: [
+                    { item: ITEM_TYPES.GREATER_MEMORY_DMG, chance: 0.4 },
+                    { item: ITEM_TYPES.MEMORY_HEAL, chance: 0.1 },
+                    { item: ITEM_TYPES.ECHO_THRALL, chance: 0.1 }
+                ],
+                AVATAR: [
+                    { item: ITEM_TYPES.ECHO_HARBINGER, chance: 0.5 },
+                    { item: ITEM_TYPES.ECHO_SENTINEL, chance: 0.5 }
+                ]
+            };
+            const TIME_BUFF_AMOUNT = 30;  // seconds
+
+            // Asymmetric Damage Values
+            const DAMAGE_VALUES = {
+                THRALL: 1,
+                SENTINEL: 1,
+                HARBINGER: 2,
+                ARCHON: 2,
+                AVATAR: 3
+            };
+
+            const PIECE_TYPES = {
+                THRALL: { name: 'Thrall', hp: 1, rank: 1, count: 4 },
+                SENTINEL: { name: 'Sentinel', hp: 2, rank: 2, count: 2 },
+                HARBINGER: { name: 'Harbinger', hp: 3, rank: 3, count: 1 },
+                ARCHON: { name: 'Archon', hp: 4, rank: 4, count: 1 },
+                AVATAR: { name: 'Avatar', hp: 5, rank: 5, count: 1 }
+            };
+
+            // SVG piece templates
+            const PIECE_SVG = {
+                THRALL: (color) => `<svg width="28" height="28" viewBox="0 0 32 32" class="piece-${color === '#F59E0B' ? 'solar' : 'lunar'}">
+                <polygon points="16,4 24,16 16,28 8,16" fill="none" stroke="${color}" stroke-width="2.5"/>
+                <circle cx="16" cy="16" r="3" fill="${color}" opacity="0.6"/>
+            </svg>`,
+                SENTINEL: (color) => `<svg width="28" height="28" viewBox="0 0 32 32" class="piece-${color === '#F59E0B' ? 'solar' : 'lunar'}">
+                <rect x="6" y="6" width="20" height="20" fill="none" stroke="${color}" stroke-width="2.5"/>
+                <rect x="10" y="10" width="12" height="12" fill="none" stroke="${color}" stroke-width="2"/>
+            </svg>`,
+                HARBINGER: (color) => `<svg width="28" height="28" viewBox="0 0 32 32" class="piece-${color === '#F59E0B' ? 'solar' : 'lunar'}">
+                <polygon points="16,4 22,14 28,16 22,18 16,28 10,18 4,16 10,14" fill="none" stroke="${color}" stroke-width="2.5"/>
+            </svg>`,
+                ARCHON: (color) => `<svg width="28" height="28" viewBox="0 0 32 32" class="piece-${color === '#F59E0B' ? 'solar' : 'lunar'}">
+                <line x1="16" y1="4" x2="16" y2="28" stroke="${color}" stroke-width="3"/>
+                <line x1="8" y1="4" x2="24" y2="4" stroke="${color}" stroke-width="2.5"/>
+                <circle cx="16" cy="8" r="5" fill="none" stroke="${color}" stroke-width="2" opacity="0.6"/>
+            </svg>`,
+                AVATAR: (color) => `<svg width="32" height="32" viewBox="0 0 32 32" class="piece-${color === '#F59E0B' ? 'solar' : 'lunar'}">
+                <polygon points="16,6 20,12 26,14 20,16 18,22 16,16 14,22 12,16 6,14 12,12" fill="none" stroke="${color}" stroke-width="2.5"/>
+                <circle cx="16" cy="14" r="4" fill="${color}" opacity="0.4"/>
+                <circle cx="16" cy="14" r="2" fill="${color}"/>
+            </svg>`
+            };
+
+            // Game State
+            const gameState = {
+                board: [],
+                currentPlayer: 1,
+                turnCount: 0,
+                soulEssence: INITIAL_SOUL_ESSENCE,
+                selectedPiece: null,
+                validMoves: [],
+                voidTiles: new Set(),
+                domainWeights: { 1: 20, 2: 20 },
+                playerStats: {
+                    1: { lethality: 0, cunning: 0, resilience: 0, authority: 0, sacrifice: 0 },
+                    2: { lethality: 0, cunning: 0, resilience: 0, authority: 0, sacrifice: 0 }
+                },
+                gameOver: false,
+                // Timer state
+                player1Time: INITIAL_TIME,
+                player2Time: INITIAL_TIME,
+                timerInterval: null,
+                timerPaused: false,
+                // Aether Shards (Kill Shards)
+                player1Shards: 0,
+                player2Shards: 0,
+                // Siphoning state
+                hasSiphonedThisTurn: { 1: false, 2: false },
+                siphonAvailable: false,  // UI flag for showing siphon button
+                selectedSiphonPiece: null,
+                // Inventory system
+                player1Inventory: [],
+                player2Inventory: [],
+                // Corrupted shrines tracking
+                corruptedShrines: new Set()  // Shrines consumed by void
+            };
+
+            // Initialize Game
+            // ===== TIMER SYSTEM: WEIGHT OF THE ABYSS =====
+
+            function formatTime(seconds) {
+                const minutes = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            function startTimer() {
+                // Clear any existing interval
+                if (gameState.timerInterval) {
+                    clearInterval(gameState.timerInterval);
+                }
+
+                // Start new interval
+                gameState.timerInterval = setInterval(() => {
+                    // Don't decrement if game is over or timer is paused
+                    if (gameState.gameOver || gameState.timerPaused) {
+                        return;
+                    }
+
+                    // Decrement current player's time
+                    if (gameState.currentPlayer === 1) {
+                        gameState.player1Time--;
+                        if (gameState.player1Time <= 0) {
+                            gameState.player1Time = 0;
+                            endGame(2, 'Temporal Dominance');  // Player 2 wins
+                            return;
+                        }
+                    } else {
+                        gameState.player2Time--;
+                        if (gameState.player2Time <= 0) {
+                            gameState.player2Time = 0;
+                            endGame(1, 'Temporal Dominance');  // Player 1 wins
+                            return;
+                        }
+                    }
+
+                    // Update the UI
+                    updateTimerDisplay();
+                }, 1000);  // Every 1 second
+            }
+
+            function stopTimer() {
+                if (gameState.timerInterval) {
+                    clearInterval(gameState.timerInterval);
+                    gameState.timerInterval = null;
+                }
+            }
+
+            function updateTimerDisplay() {
+                const p1TimerEl = document.getElementById('p1-timer');
+                const p2TimerEl = document.getElementById('p2-timer');
+
+                // Update text
+                p1TimerEl.textContent = formatTime(gameState.player1Time);
+                p2TimerEl.textContent = formatTime(gameState.player2Time);
+
+                // Apply urgency animations
+                // Player 1 timer
+                p1TimerEl.classList.remove('timer-warning', 'timer-critical');
+                if (gameState.player1Time <= 10) {
+                    p1TimerEl.classList.add('timer-critical');
+                } else if (gameState.player1Time <= 60) {
+                    p1TimerEl.classList.add('timer-warning');
+                }
+
+                // Player 2 timer
+                p2TimerEl.classList.remove('timer-warning', 'timer-critical');
+                if (gameState.player2Time <= 10) {
+                    p2TimerEl.classList.add('timer-critical');
+                } else if (gameState.player2Time <= 60) {
+                    p2TimerEl.classList.add('timer-warning');
+                }
+            }
+
+            // ===== AETHER SHARDS SYSTEM =====
+
+            function awardShards(player, amount, reason) {
+                if (player === 1) {
+                    gameState.player1Shards += amount;
+                } else {
+                    gameState.player2Shards += amount;
+                }
+
+                // Animate shard counter
+                const shardEl = document.getElementById(`p${player}-shards`);
+                if (shardEl) {
+                    shardEl.classList.add('shard-pulse');
+                    setTimeout(() => {
+                        shardEl.classList.remove('shard-pulse');
+                    }, 600);
+                }
+
+                // Log to Chronicle
+                addLog(`💎 Player ${player}: ${reason} (+${amount} Aether Shards)`);
+
+                // Update UI
+                updateShardDisplay();
+            }
+
+            function updateShardDisplay() {
+                const p1ShardEl = document.getElementById('p1-shards');
+                const p2ShardEl = document.getElementById('p2-shards');
+
+                if (p1ShardEl) p1ShardEl.textContent = gameState.player1Shards;
+                if (p2ShardEl) p2ShardEl.textContent = gameState.player2Shards;
+            }
+
+            // ===== SIPHONING OF THE SHRINE =====
+
+            function canSiphon(piece, row, col) {
+                // Check if piece is on a shrine
+                if (!isShrine(row, col)) return false;
+
+                // Check piece rank (Harbinger, Archon, or Avatar)
+                const rank = PIECE_TYPES[piece.type].rank;
+                if (rank < 3) return false;  // Must be rank 3+
+
+                // Check player resources
+                const player = piece.player;
+                const shards = player === 1 ? gameState.player1Shards : gameState.player2Shards;
+                if (shards < BUFF_COST) return false;
+
+                // Check AP (Soul Essence)
+                if (gameState.soulEssence < 1) return false;
+
+                // Check if already siphoned this turn
+                if (gameState.hasSiphonedThisTurn[player]) return false;
+
+                // Check if piece has moved
+                if (piece.hasMoved) return false;
+
+                return true;
+            }
+
+            function performSiphon() {
+                if (!gameState.selectedSiphonPiece) return;
+
+                const piece = gameState.selectedSiphonPiece.piece;
+                const row = gameState.selectedSiphonPiece.row;
+                const col = gameState.selectedSiphonPiece.col;
+                const player = gameState.currentPlayer;
+
+                // Deduct cost
+                if (player === 1) {
+                    gameState.player1Shards -= BUFF_COST;
+                } else {
+                    gameState.player2Shards -= BUFF_COST;
+                }
+                gameState.soulEssence--;
+                gameState.hasSiphonedThisTurn[player] = true;
+
+                // Mark piece as having acted
+                piece.hasMoved = true;
+
+                // Random buff selection
+                const buffType = BUFF_TYPES[Math.floor(Math.random() * BUFF_TYPES.length)];
+
+                // Apply buff
+                let message = '';
+                let logMessage = '';
+
+                if (buffType === 'TIME') {
+                    // Add time to player's timer
+                    if (player === 1) {
+                        gameState.player1Time += TIME_BUFF_AMOUNT;
+                    } else {
+                        gameState.player2Time += TIME_BUFF_AMOUNT;
+                    }
+                    message = `⏱️ THE WEAVER GRANTS YOU TIME\n\n+${TIME_BUFF_AMOUNT} seconds added to your Abyss Timer.`;
+                    logMessage = `⏱️ Player ${player}: Siphoned Time (+${TIME_BUFF_AMOUNT}s)`;
+                    updateTimerDisplay();
+                } else if (buffType === 'ATTACK') {
+                    // Increase random friendly piece attack
+                    const friendlyPieces = [];
+                    gameState.board.forEach((rowArr, r) => {
+                        rowArr.forEach((cell, c) => {
+                            if (cell.piece && cell.piece.player === player && cell.piece.currentHp > 0) {
+                                friendlyPieces.push({ piece: cell.piece, row: r, col: c });
+                            }
+                        });
+                    });
+
+                    if (friendlyPieces.length > 0) {
+                        const selected = friendlyPieces[Math.floor(Math.random() * friendlyPieces.length)];
+                        if (!selected.piece.attackBonus) selected.piece.attackBonus = 0;
+                        selected.piece.attackBonus++;
+
+                        message = `⚔️ THE WEAVER GRANTS YOU STRENGTH\n\n${PIECE_TYPES[selected.piece.type].name} at (${selected.row},${selected.col})\nattack permanently increased by +1!`;
+                        logMessage = `⚔️ Player ${player}: Siphoned Strength (${PIECE_TYPES[selected.piece.type].name} +1 ATK)`;
+                    }
+                } else if (buffType === 'HEAL') {
+                    // Heal random damaged piece
+                    const damagedPieces = [];
+                    gameState.board.forEach((rowArr, r) => {
+                        rowArr.forEach((cell, c) => {
+                            if (cell.piece && cell.piece.player === player && cell.piece.currentHp > 0) {
+                                const maxHp = PIECE_TYPES[cell.piece.type].hp;
+                                if (cell.piece.currentHp < maxHp) {
+                                    damagedPieces.push({ piece: cell.piece, row: r, col: c });
+                                }
+                            }
+                        });
+                    });
+
+                    if (damagedPieces.length > 0) {
+                        const selected = damagedPieces[Math.floor(Math.random() * damagedPieces.length)];
+                        selected.piece.currentHp++;
+
+                        message = `💚 THE WEAVER GRANTS YOU LIFE\n\n${PIECE_TYPES[selected.piece.type].name} at (${selected.row},${selected.col})\nrestored +1 HP!`;
+                        logMessage = `💚 Player ${player}: Siphoned Life (${PIECE_TYPES[selected.piece.type].name} +1 HP)`;
+                        calculateDomainWeights();
+                    } else {
+                        // Default to TIME if no damaged pieces
+                        if (player === 1) {
+                            gameState.player1Time += TIME_BUFF_AMOUNT;
+                        } else {
+                            gameState.player2Time += TIME_BUFF_AMOUNT;
+                        }
+                        message = `⏱️ THE WEAVER GRANTS YOU TIME\n\n(No wounded pieces)\n+${TIME_BUFF_AMOUNT} seconds added to your Abyss Timer.`;
+                        logMessage = `⏱️ Player ${player}: Siphoned Time (+${TIME_BUFF_AMOUNT}s) [default]`;
+                        updateTimerDisplay();
+                    }
+                }
+
+                // Trigger visual effect
+                triggerSiphonEffect(row, col);
+
+                // Show message
+                showWeaverMessage(message);
+                addLog(logMessage);
+
+                // Update UI
+                updateShardDisplay();
+                gameState.siphonAvailable = false;
+                gameState.selectedSiphonPiece = null;
+                renderBoard();
+                updateUI();
+            }
+
+            function triggerSiphonEffect(row, col) {
+                // Add visual pulse effect to shrine tile
+                const boardEl = document.getElementById('game-board');
+                const tiles = boardEl.children;
+                const tileIndex = row * BOARD_SIZE + col;
+                if (tiles[tileIndex]) {
+                    tiles[tileIndex].classList.add('siphon-pulse');
+                    setTimeout(() => {
+                        tiles[tileIndex].classList.remove('siphon-pulse');
+                    }, 1000);
+                }
+            }
+
+            // ===== INVENTORY SYSTEM (MEMORIES & ECHOES) =====
+
+            function rollForLoot(pieceType, killerPlayer) {
+                const lootTable = LOOT_TABLES[pieceType];
+                if (!lootTable) return;
+
+                for (const entry of lootTable) {
+                    const roll = Math.random();
+                    if (roll < entry.chance) {
+                        addItemToInventory(killerPlayer, entry.item);
+                        break;
+                    }
+                }
+            }
+
+            function addItemToInventory(player, item) {
+                const inventory = player === 1 ? gameState.player1Inventory : gameState.player2Inventory;
+
+                if (inventory.length >= MAX_INVENTORY_SIZE) {
+                    addLog(`📦 Player ${player}: Inventory full! ${item.name} discarded.`);
+                    return;
+                }
+
+                const itemInstance = {
+                    ...item,
+                    instanceId: Date.now() + Math.random()
+                };
+
+                inventory.push(itemInstance);
+                addLog(`🎁 Player ${player}: Looted ${item.icon} ${item.name}!`);
+                updateInventoryUI();
+            }
+
+            function useItem(player, itemInstanceId) {
+                const inventory = player === 1 ? gameState.player1Inventory : gameState.player2Inventory;
+                const itemIndex = inventory.findIndex(i => i.instanceId === itemInstanceId);
+
+                if (itemIndex === -1) return;
+                const item = inventory[itemIndex];
+
+                const shards = player === 1 ? gameState.player1Shards : gameState.player2Shards;
+                if (shards < item.cost) {
+                    showWeaverMessage(`Insufficient Aether Shards! Need ${item.cost}, have ${shards}.`);
+                    return;
+                }
+
+                if (gameState.soulEssence < 1) {
+                    showWeaverMessage("No Soul Essence remaining!");
+                    return;
+                }
+
+                if (player === 1) {
+                    gameState.player1Shards -= item.cost;
+                } else {
+                    gameState.player2Shards -= item.cost;
+                }
+                gameState.soulEssence--;
+
+                applyItemEffect(player, item);
+                inventory.splice(itemIndex, 1);
+
+                updateShardDisplay();
+                updateInventoryUI();
+                renderBoard();
+                updateUI();
+            }
+
+            function applyItemEffect(player, item) {
+                const effect = item.effect;
+
+                if (effect === 'RANGE') {
+                    gameState.board.forEach(row => {
+                        row.forEach(cell => {
+                            if (cell.piece && cell.piece.player === player && cell.piece.currentHp > 0) {
+                                cell.piece.bonusRange = 1;
+                            }
+                        });
+                    });
+                    addLog(`🏃 Player ${player}: Memory of Speed activated! +1 Range this turn.`);
+                    showWeaverMessage("Memory of Speed activated!\\n\\nAll your pieces gain +1 movement range this turn.");
+
+                } else if (effect === 'DAMAGE') {
+                    gameState.board.forEach(row => {
+                        row.forEach(cell => {
+                            if (cell.piece && cell.piece.player === player && cell.piece.currentHp > 0) {
+                                if (!cell.piece.tempDamageBonus) cell.piece.tempDamageBonus = 0;
+                                cell.piece.tempDamageBonus += 2;
+                            }
+                        });
+                    });
+                    addLog(`⚔️ Player ${player}: Memory of Power activated! +2 DMG next strike.`);
+                    showWeaverMessage("Memory of Power activated!\\n\\nAll your pieces deal +2 damage on their next attack!");
+
+                } else if (effect === 'HEAL') {
+                    let healed = 0;
+                    gameState.board.forEach(row => {
+                        row.forEach(cell => {
+                            if (cell.piece && cell.piece.player === player && cell.piece.currentHp > 0) {
+                                const maxHp = PIECE_TYPES[cell.piece.type].hp;
+                                if (cell.piece.currentHp < maxHp) {
+                                    const healAmount = Math.min(2, maxHp - cell.piece.currentHp);
+                                    cell.piece.currentHp += healAmount;
+                                    healed++;
+                                }
+                            }
+                        });
+                    });
+                    gameState.playerStats[player].resilience++;
+                    calculateDomainWeights();
+                    addLog(`💚 Player ${player}: Memory of Restoration activated! Healed ${healed} pieces.`);
+                    showWeaverMessage(`Memory of Restoration!\\n\\nRestored up to +2 HP to ${healed} wounded pieces.`);
+
+                } else if (effect === 'SUMMON_THRALL' || effect === 'SUMMON_SENTINEL' || effect === 'SUMMON_HARBINGER') {
+                    summonEcho(player, effect);
+                }
+            }
+
+            function summonEcho(player, effect) {
+                let avatarPos = null;
+                gameState.board.forEach((row, r) => {
+                    row.forEach((cell, c) => {
+                        if (cell.piece && cell.piece.player === player && cell.piece.type === 'AVATAR') {
+                            avatarPos = { row: r, col: c };
+                        }
+                    });
+                });
+
+                if (!avatarPos) {
+                    showWeaverMessage("Echo failed! No Avatar found.");
+                    return;
+                }
+
+                const adjacents = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+                const emptySpots = [];
+
+                adjacents.forEach(([dr, dc]) => {
+                    const r = avatarPos.row + dr;
+                    const c = avatarPos.col + dc;
+                    if (isWithinBounds(r, c) && !gameState.board[r][c].piece && !isVoidTile(r, c)) {
+                        emptySpots.push({ row: r, col: c });
+                    }
+                });
+
+                if (emptySpots.length === 0) {
+                    showWeaverMessage("Echo failed! No empty space near Avatar.");
+                    return;
+                }
+
+                const spot = emptySpots[Math.floor(Math.random() * emptySpots.length)];
+
+                let pieceType = 'THRALL';
+                if (effect === 'SUMMON_SENTINEL') pieceType = 'SENTINEL';
+                if (effect === 'SUMMON_HARBINGER') pieceType = 'HARBINGER';
+
+                const summoned = {
+                    type: pieceType,
+                    player: player,
+                    currentHp: PIECE_TYPES[pieceType].hp,
+                    hasMoved: true
+                };
+
+                gameState.board[spot.row][spot.col].piece = summoned;
+                gameState.playerStats[player].cunning++;
+                calculateDomainWeights();
+
+                addLog(`👻 Player ${player}: Echo summoned ${PIECE_TYPES[pieceType].name} at (${spot.row},${spot.col})!`);
+                showWeaverMessage(`Echo Summoned!\\n\\n${PIECE_TYPES[pieceType].name} at (${spot.row},${spot.col}).\\n\\nCannot act this turn.`);
+            }
+
+            function updateInventoryUI() {
+                const p1InvEl = document.getElementById('p1-inventory');
+                if (p1InvEl) {
+                    p1InvEl.innerHTML = gameState.player1Inventory.map(item => `
+                    <div class="inventory-item" onclick="useItem(1, ${item.instanceId})" 
+                         title="${item.description}
+Cost: ${item.cost} shards + 1 AP"
+                         style="background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(167, 139, 250, 0.4); border-radius: 8px; padding: 0.5rem; cursor: pointer; transition: all 0.2s; text-align: center;"
+                         onmouseover="this.style.background='rgba(139, 92, 246, 0.4)'; this.style.borderColor='rgba(167, 139, 250, 0.8)';"
+                         onmouseout="this.style.background='rgba(139, 92, 246, 0.2)'; this.style.borderColor='rgba(167, 139, 250, 0.4)';">
+                        <div style="font-size: 1.5rem;">${item.icon}</div>
+                        <div style="font-size: 0.7rem; color: #A78BFA; margin-top: 0.25rem;">${item.cost}💎</div>
+                    </div>
+                `).join('');
+                }
+
+                const p2InvEl = document.getElementById('p2-inventory');
+                if (p2InvEl) {
+                    p2InvEl.innerHTML = gameState.player2Inventory.map(item => `
+                    <div class="inventory-item" onclick="useItem(2, ${item.instanceId})"
+                         title="${item.description}
+Cost: ${item.cost} shards + 1 AP"
+                         style="background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(167, 139, 250, 0.4); border-radius: 8px; padding: 0.5rem; cursor: pointer; transition: all 0.2s; text-align: center;"
+                         onmouseover="this.style.background='rgba(139, 92, 246, 0.4)'; this.style.borderColor='rgba(167, 139, 250, 0.8)';"
+                         onmouseout="this.style.background='rgba(139, 92, 246, 0.2)'; this.style.borderColor='rgba(167, 139, 250, 0.4)';">
+                        <div style="font-size: 1.5rem;">${item.icon}</div>
+                        <div style="font-size: 0.7rem; color: #A78BFA; margin-top: 0.25rem;">${item.cost}💎</div>
+                    </div>
+                `).join('');
+                }
+            }
+
+            // ===== GAME INITIALIZATION =====
+
+            function initGame() {
+                gameState.board = Array(BOARD_SIZE).fill(null).map(() =>
+                    Array(BOARD_SIZE).fill(null).map(() => ({ piece: null }))
+                );
+
+                const p1Pieces = createPlayerPieces(1);
+                const p2Pieces = createPlayerPieces(2);
+
+                setupCitadelFormation(p1Pieces, 1);
+                setupCitadelFormation(p2Pieces, 2);
+
+                renderBoard();
+                updateUI();
+                startTimer(); // Start the timer when the game initializes
+            }
+
+            function createPlayerPieces(player) {
+                const pieces = [];
+                let id = 0;
+
+                Object.entries(PIECE_TYPES).forEach(([type, config]) => {
+                    for (let i = 0; i < config.count; i++) {
+                        pieces.push({
+                            id: `p${player}-${id++}`,
+                            type,
+                            player,
+                            maxHp: config.hp,
+                            currentHp: config.hp,
+                            rank: config.rank,
+                            hasMoved: false  // Rule of One: track if piece has acted this turn
+                        });
+                    }
+                });
+
+                return pieces;
+            }
+
+            function setupCitadelFormation(pieces, player) {
+                if (player === 1) {
+                    gameState.board[6][1].piece = pieces.find(p => p.type === 'SENTINEL' && !p.placed);
+                    pieces.find(p => p.type === 'SENTINEL' && !p.placed).placed = true;
+
+                    gameState.board[6][2].piece = pieces.find(p => p.type === 'HARBINGER');
+                    gameState.board[6][3].piece = pieces.find(p => p.type === 'AVATAR');
+                    gameState.board[6][4].piece = pieces.find(p => p.type === 'ARCHON');
+
+                    gameState.board[6][5].piece = pieces.find(p => p.type === 'SENTINEL' && !p.placed);
+
+                    const thralls = pieces.filter(p => p.type === 'THRALL');
+                    gameState.board[5][1].piece = thralls[0];
+                    gameState.board[5][2].piece = thralls[1];
+                    gameState.board[5][4].piece = thralls[2];
+                    gameState.board[5][5].piece = thralls[3];
+                } else {
+                    gameState.board[0][1].piece = pieces.find(p => p.type === 'SENTINEL' && !p.placed);
+                    pieces.find(p => p.type === 'SENTINEL' && !p.placed).placed = true;
+
+                    gameState.board[0][2].piece = pieces.find(p => p.type === 'HARBINGER');
+                    gameState.board[0][3].piece = pieces.find(p => p.type === 'AVATAR');
+                    gameState.board[0][4].piece = pieces.find(p => p.type === 'ARCHON');
+
+                    gameState.board[0][5].piece = pieces.find(p => p.type === 'SENTINEL' && !p.placed);
+
+                    const thralls = pieces.filter(p => p.type === 'THRALL');
+                    gameState.board[1][1].piece = thralls[0];
+                    gameState.board[1][2].piece = thralls[1];
+                    gameState.board[1][4].piece = thralls[2];
+                    gameState.board[1][5].piece = thralls[3];
+                }
+            }
+
+            function isShrine(row, col) {
+                return (row === 3 && col === 0) || (row === 3 && col === 6);
+            }
+
+            function renderBoard() {
+                const boardEl = document.getElementById('game-board');
+                boardEl.innerHTML = '';
+
+                for (let row = 0; row < BOARD_SIZE; row++) {
+                    for (let col = 0; col < BOARD_SIZE; col++) {
+                        const tile = document.createElement('div');
+                        tile.className = 'obsidian-tile w-12 h-12 md:w-16 md:h-16 flex items-center justify-center cursor-pointer relative';
+                        tile.dataset.row = row;
+                        tile.dataset.col = col;
+
+                        const cell = gameState.board[row][col];
+                        const shrine = isShrine(row, col);
+                        const isVoid = gameState.voidTiles.has(`${row},${col}`);
+                        const isSelected = gameState.selectedPiece?.row === row && gameState.selectedPiece?.col === col;
+                        const isValidMove = gameState.validMoves.some(m => m.row === row && m.col === col);
+
+                        if (shrine && !isVoid) {
+                            tile.classList.add('shrine-tile');
+                        }
+
+                        if (isVoid) {
+                            tile.classList.add('tile-void');
+                            tile.style.opacity = '0';
+                            tile.style.pointerEvents = 'none';
+                        }
+                        if (isSelected) {
+                            tile.classList.add('tile-selected');
+                        }
+                        if (isValidMove) {
+                            tile.classList.add('tile-valid-move');
+                        }
+
+                        // Void warning: Pulse tiles that will be consumed NEXT round
+                        const currentRound = Math.ceil((gameState.turnCount + 1) / 2);
+                        const nextVoidRound = Math.ceil(currentRound / VOID_ROUND_INTERVAL) * VOID_ROUND_INTERVAL;
+                        const roundsUntilVoid = nextVoidRound - currentRound;
+
+                        if (roundsUntilVoid === 1 && !isVoid) {
+                            // Determine which ring will be consumed next
+                            let willBeConsumed = false;
+                            const nextRing = Math.floor(nextVoidRound / VOID_ROUND_INTERVAL) - 1;
+
+                            if (nextRing === 0) {
+                                willBeConsumed = (row === 0 || row === 6 || col === 0 || col === 6);
+                            } else if (nextRing === 1) {
+                                willBeConsumed = (row === 1 || row === 5 || col === 1 || col === 5);
+                            } else if (nextRing === 2) {
+                                willBeConsumed = (row === 2 || row === 4 || col === 2 || col === 4);
+                            }
+
+                            if (willBeConsumed) {
+                                tile.classList.add('void-warning');
+                            }
+                        }
+
+                        if (cell.piece) {
+                            const color = cell.piece.player === 1 ? '#F59E0B' : '#14B8A6';
+                            const pieceEl = document.createElement('div');
+                            pieceEl.className = 'piece-container';
+                            pieceEl.innerHTML = `
+                            ${PIECE_SVG[cell.piece.type](color)}
+                            <div class="hp-bar-container">
+                                <div class="hp-bar-fill hp-bar-${cell.piece.player === 1 ? 'solar' : 'lunar'}" 
+                                     style="width: ${(cell.piece.currentHp / cell.piece.maxHp) * 100}%"></div>
+                            </div>
+                        `;
+
+                            // Apply exhausted visual filter if piece has moved
+                            if (cell.piece.hasMoved) {
+                                tile.classList.add('piece-exhausted');
+                            }
+
+                            tile.appendChild(pieceEl);
+                        }
+
+                        tile.addEventListener('click', () => handleTileClick(row, col));
+                        boardEl.appendChild(tile);
+                    }
+                }
+            }
+
+            function handleTileClick(row, col) {
+                // Disable all interactions when game is over
+                if (gameState.gameOver) return;
+
+                const cell = gameState.board[row][col];
+
+                if (gameState.selectedPiece) {
+                    const isValidMove = gameState.validMoves.some(m => m.row === row && m.col === col);
+
+                    if (isValidMove) {
+                        if (gameState.soulEssence > 0) {
+                            executeMove(gameState.selectedPiece.row, gameState.selectedPiece.col, row, col);
+                        } else {
+                            showWeaverMessage("You have exhausted your Soul Essence for this turn.");
+                        }
+                    } else if (cell.piece && cell.piece.player === gameState.currentPlayer) {
+                        selectPiece(row, col);
+                    } else {
+                        gameState.selectedPiece = null;
+                        gameState.validMoves = [];
+                        renderBoard();
+                    }
+                } else {
+                    if (cell.piece && cell.piece.player === gameState.currentPlayer) {
+                        selectPiece(row, col);
+                    }
+                }
+            }
+
+            function selectPiece(row, col) {
+                const cell = gameState.board[row][col];
+                if (cell.piece && cell.piece.player === gameState.currentPlayer) {
+                    // Rule of One: Check if piece has already moved
+                    if (cell.piece.hasMoved) {
+                        addLog(`⏸️ ${PIECE_TYPES[cell.piece.type].name} at (${row},${col}) is spent - this soul has acted this turn.`);
+                        showWeaverMessage("This soul is spent for now. It has already acted this turn.");
+                        return; // Prevent selection
+                    }
+
+                    gameState.selectedPiece = { row, col, piece: cell.piece };
+                    gameState.validMoves = calculateValidMoves(cell.piece, row, col);
+
+                    // Check if siphoning is available
+                    if (canSiphon(cell.piece, row, col)) {
+                        gameState.siphonAvailable = true;
+                        gameState.selectedSiphonPiece = { piece: cell.piece, row, col };
+                    } else {
+                        gameState.siphonAvailable = false;
+                        gameState.selectedSiphonPiece = null;
+                    }
+
+                    renderBoard();
+                    updateUI();
+                }
+            }
+
+            function calculateValidMoves(piece, fromRow, fromCol) {
+                if (!piece || piece.player !== gameState.currentPlayer) return [];
+
+                const moves = [];
+                const { type } = piece;
+
+                switch (type) {
+                    case 'THRALL':
+                        // FERAL INSTINCTS: Thralls can move in ANY direction (omnidirectional)
+                        // This prevents edge-trapping and gives them utility in late-game
+                        const directions = [
+                            [-1, -1], [-1, 0], [-1, 1],  // Up-left, Up, Up-right
+                            [0, -1], [0, 1],    // Left, Right
+                            [1, -1], [1, 0], [1, 1]     // Down-left, Down, Down-right
+                        ];
+                        directions.forEach(([dr, dc]) => {
+                            const newRow = fromRow + dr;
+                            const newCol = fromCol + dc;
+                            if (isValidMove(newRow, newCol, piece)) {
+                                moves.push({ row: newRow, col: newCol });
+                            }
+                        });
+                        break;
+
+                    case 'SENTINEL':
+                        for (let dr = -2; dr <= 2; dr++) {
+                            for (let dc = -2; dc <= 2; dc++) {
+                                if (Math.abs(dr) + Math.abs(dc) <= 2 && (dr !== 0 || dc !== 0)) {
+                                    const newRow = fromRow + dr;
+                                    const newCol = fromCol + dc;
+                                    if (isValidMove(newRow, newCol, piece)) {
+                                        moves.push({ row: newRow, col: newCol });
+                                    }
+                                }
+                            }
+                        }
+                        break;
+
+                    case 'HARBINGER':
+                        [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]].forEach(([dr, dc]) => {
+                            const newRow = fromRow + dr;
+                            const newCol = fromCol + dc;
+                            if (isValidMove(newRow, newCol, piece)) {
+                                moves.push({ row: newRow, col: newCol });
+                            }
+                        });
+                        break;
+
+                    case 'ARCHON':
+                        [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
+                            for (let step = 1; step <= 3; step++) {
+                                const newRow = fromRow + (dr * step);
+                                const newCol = fromCol + (dc * step);
+                                if (!isWithinBounds(newRow, newCol) || isVoidTile(newRow, newCol)) break;
+
+                                const targetCell = gameState.board[newRow][newCol];
+                                if (targetCell.piece) {
+                                    if (targetCell.piece.player !== piece.player) {
+                                        moves.push({ row: newRow, col: newCol });
+                                    }
+                                    break;
+                                } else {
+                                    moves.push({ row: newRow, col: newCol });
+                                }
+                            }
+                        });
+                        break;
+
+                    case 'AVATAR':
+                        for (let dr = -1; dr <= 1; dr++) {
+                            for (let dc = -1; dc <= 1; dc++) {
+                                if (dr === 0 && dc === 0) continue;
+                                const newRow = fromRow + dr;
+                                const newCol = fromCol + dc;
+                                if (isValidMove(newRow, newCol, piece)) {
+                                    moves.push({ row: newRow, col: newCol });
+                                }
+                            }
+                        }
+                        break;
+                }
+
+                // Memory of Speed: +1 bonus range (extends movement)
+                if (piece.bonusRange && piece.bonusRange > 0) {
+                    const baseMoves = [...moves];
+                    baseMoves.forEach(move => {
+                        const directions = [
+                            [-1, -1], [-1, 0], [-1, 1],
+                            [0, -1], [0, 1],
+                            [1, -1], [1, 0], [1, 1]
+                        ];
+                        directions.forEach(([dr, dc]) => {
+                            const extendedRow = move.row + dr;
+                            const extendedCol = move.col + dc;
+                            if (isValidMove(extendedRow, extendedCol, piece)) {
+                                const alreadyExists = moves.some(m => m.row === extendedRow && m.col === extendedCol);
+                                if (!alreadyExists) {
+                                    moves.push({ row: extendedRow, col: extendedCol });
+                                }
+                            }
+                        });
+                    });
+                }
+
+                return moves;
+            }
+
+            function isValidMove(row, col, piece) {
+                if (!isWithinBounds(row, col) || isVoidTile(row, col)) return false;
+
+                const targetCell = gameState.board[row][col];
+                return !targetCell.piece || targetCell.piece.player !== piece.player;
+            }
+
+            function isWithinBounds(row, col) {
+                return row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE;
+            }
+
+            function triggerShatterEffect(row, col) {
+                // Add shatter animation to specific tile
+                const tiles = document.querySelectorAll('.obsidian-tile');
+                const index = row * BOARD_SIZE + col;
+                if (tiles[index]) {
+                    tiles[index].classList.add('tile-shatter');
+                    setTimeout(() => {
+                        tiles[index].classList.remove('tile-shatter');
+                    }, 500);
+                }
+
+                // Screen shake on high-damage kills
+                const appElement = document.getElementById('app');
+                if (appElement) {
+                    appElement.classList.add('screen-shake');
+                    setTimeout(() => {
+                        appElement.classList.remove('screen-shake');
+                    }, 300);
+                }
+            }
+
+            function triggerVoidBurnEffect(row, col) {
+                // Add red flash to tile when void burn damages a piece
+                const tiles = document.querySelectorAll('.obsidian-tile');
+                const index = row * BOARD_SIZE + col;
+                if (tiles[index]) {
+                    tiles[index].classList.add('void-burn-flash');
+                    setTimeout(() => {
+                        tiles[index].classList.remove('void-burn-flash');
+                    }, 800);
+                }
+            }
+
+            function isVoidTile(row, col) {
+                return gameState.voidTiles.has(`${row},${col}`);
+            }
+
+            function executeMove(fromRow, fromCol, toRow, toCol) {
+                const movingPiece = gameState.board[fromRow][fromCol].piece;
+                const targetPiece = gameState.board[toRow][toCol].piece;
+
+                let logMsg = `Player ${gameState.currentPlayer} ${PIECE_TYPES[movingPiece.type].name} (${fromRow},${fromCol}) → (${toRow},${toCol})`;
+
+                if (movingPiece.type === 'HARBINGER' ||
+                    (fromRow !== toRow && fromCol !== toCol && movingPiece.type !== 'THRALL')) {
+                    gameState.playerStats[gameState.currentPlayer].cunning++;
+                }
+
+                let pieceDestroyed = false;
+                let defenderDestroyed = false;
+
+                if (targetPiece && targetPiece.player !== movingPiece.player) {
+                    const { attackerDamage, defenderDamage } = calculateCombat(movingPiece, targetPiece, toRow, toCol, fromRow, fromCol);
+
+                    // Detailed combat logging
+                    logMsg += ` | ⚔️ Strikes ${PIECE_TYPES[targetPiece.type].name} for ${attackerDamage} dmg!`;
+
+                    // Apply damage to defender
+                    targetPiece.currentHp -= attackerDamage;
+                    logMsg += ` (${targetPiece.currentHp + attackerDamage} → ${targetPiece.currentHp} HP)`;
+
+                    // Check if defender survives to retaliate
+                    if (targetPiece.currentHp > 0) {
+                        // Defender survives: retaliation occurs
+                        movingPiece.currentHp -= defenderDamage;
+                        logMsg += ` | 🛡️ ${PIECE_TYPES[targetPiece.type].name} retaliates for ${defenderDamage} dmg`;
+                        logMsg += ` (${movingPiece.currentHp + defenderDamage} → ${movingPiece.currentHp} HP)`;
+                        gameState.playerStats[targetPiece.player].resilience++;
+
+                        // Check if attacker dies from retaliation
+                        if (movingPiece.currentHp <= 0) {
+                            logMsg += ` | 💀 ${PIECE_TYPES[movingPiece.type].name} destroyed by retaliation!`;
+                            pieceDestroyed = true;
+                            triggerShatterEffect(fromRow, fromCol);
+                        }
+                    } else {
+                        // Defender destroyed: no retaliation
+                        gameState.playerStats[gameState.currentPlayer].lethality++;
+                        if (targetPiece.type === 'THRALL') {
+                            gameState.playerStats[targetPiece.player].sacrifice++;
+                        }
+                        logMsg += ` | 💥 ${PIECE_TYPES[targetPiece.type].name} DESTROYED!`;
+                        defenderDestroyed = true;
+
+                        // Award Aether Shards for kill
+                        const shardReward = SHARD_REWARDS[targetPiece.type];
+                        if (shardReward) {
+                            awardShards(
+                                gameState.currentPlayer,
+                                shardReward,
+                                `${PIECE_TYPES[targetPiece.type].name} captured`
+                            );
+                        }
+
+                        // Roll for loot drop
+                        rollForLoot(targetPiece.type, gameState.currentPlayer);
+
+                        // Trigger shatter effect at defender location
+                        triggerShatterEffect(toRow, toCol);
+                    }
+
+                    // Avatar assassination will be checked in calculateDomainWeights
+                    // This allows proper handling of mutual destruction
+                }
+
+                // SIMPLIFIED PIECE PLACEMENT LOGIC
+                // Step 1: Clear origin tile
+                gameState.board[fromRow][fromCol].piece = null;
+
+                // Step 2: Determine final board state
+                if (!targetPiece) {
+                    // Case 1: Moving to empty tile
+                    if (movingPiece.currentHp > 0) {
+                        movingPiece.hasMoved = true;
+                        gameState.board[toRow][toCol].piece = movingPiece;
+                    }
+                    // If attacker somehow dead (shouldn't happen), tile stays empty
+                } else if (targetPiece.player !== movingPiece.player) {
+                    // Case 2: Combat occurred
+
+                    // Sub-case 2a: Both pieces dead
+                    if (movingPiece.currentHp <= 0 && targetPiece.currentHp <= 0) {
+                        gameState.board[toRow][toCol].piece = null;
+                        if (movingPiece.type === 'THRALL') {
+                            gameState.playerStats[gameState.currentPlayer].sacrifice++;
+                        }
+                    }
+                    // Sub-case 2b: Only defender dead (attacker wins)
+                    else if (targetPiece.currentHp <= 0 && movingPiece.currentHp > 0) {
+                        movingPiece.hasMoved = true;
+                        gameState.board[toRow][toCol].piece = movingPiece;
+                    }
+                    // Sub-case 2c: Only attacker dead (defender wins)
+                    else if (movingPiece.currentHp <= 0 && targetPiece.currentHp > 0) {
+                        // Defender stays in place (already there)
+                        // No change needed to toRow/toCol
+                        if (movingPiece.type === 'THRALL') {
+                            gameState.playerStats[gameState.currentPlayer].sacrifice++;
+                        }
+                    }
+                    // Sub-case 2d: Both alive (defender survives, keeps position)
+                    else {
+                        // Defender stays at toRow/toCol
+                        // This can happen if attacker didn't kill defender
+                        // and defender's retaliation didn't kill attacker
+                        // In this case, attacker's move is blocked - stays at origin
+                        movingPiece.hasMoved = true;
+                        gameState.board[fromRow][fromCol].piece = movingPiece;
+                    }
+                }
+
+                if (isShrine(toRow, toCol)) {
+                    gameState.playerStats[gameState.currentPlayer].authority++;
+                    logMsg += ` | ✨ Shrine claimed!`;
+                }
+
+                gameState.soulEssence--;
+                gameState.selectedPiece = null;
+                gameState.validMoves = [];
+
+                addLog(logMsg);
+                calculateDomainWeights();
+                renderBoard();
+                updateUI();
+            }
+
+            function calculateCombat(attacker, defender, defRow, defCol, atkRow, atkCol) {
+                // Asymmetric damage: Use rank-based damage values
+                const baseDamage = DAMAGE_VALUES[attacker.type];
+
+                // Support bonus: each adjacent friendly piece adds +1 damage
+                let supportBonus = 0;
+                const adjacents = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+
+                adjacents.forEach(([dr, dc]) => {
+                    const r = defRow + dr;
+                    const c = defCol + dc;
+                    if (isWithinBounds(r, c) && !(r === atkRow && c === atkCol)) {
+                        const adj = gameState.board[r][c];
+                        if (adj.piece && adj.piece.player === attacker.player) {
+                            supportBonus++;
+                        }
+                    }
+                });
+
+                // Siphon attack bonus (permanent buff)
+                const attackBonus = attacker.attackBonus || 0;
+
+                // Memory of Power (temporary +2 damage for one attack)
+                const tempDamageBonus = attacker.tempDamageBonus || 0;
+
+                // Total attack damage
+                const attackerDamage = baseDamage + supportBonus + attackBonus + tempDamageBonus;
+
+                // Clear temp damage bonus after use (one-time effect)
+                if (tempDamageBonus > 0) {
+                    attacker.tempDamageBonus = 0;
+                }
+
+                // Retaliation: Defender strikes back with their own damage value
+                const retaliationDamage = DAMAGE_VALUES[defender.type];
+
+                return { attackerDamage, defenderDamage: retaliationDamage };
+            }
+
+            function calculateDomainWeights() {
+                // DYNAMIC CALCULATION: Sum of current HP of all surviving pieces
+                const weights = { 1: 0, 2: 0 };
+                const avatarAlive = { 1: false, 2: false };
+
+                gameState.board.forEach(row => {
+                    row.forEach(cell => {
+                        if (cell.piece && cell.piece.currentHp > 0) {
+                            weights[cell.piece.player] += cell.piece.currentHp;
+
+                            // Track Avatar status
+                            if (cell.piece.type === 'AVATAR') {
+                                avatarAlive[cell.piece.player] = true;
+                            }
+                        }
+                    });
+                });
+
+                gameState.domainWeights = weights;
+
+                // Don't check win conditions if game already over
+                if (gameState.gameOver) return;
+
+                // WIN CONDITION 1: ASSASSINATION (Avatar Death)
+                if (!avatarAlive[1] && !avatarAlive[2]) {
+                    // Both Avatars dead: check Domain Weight
+                    if (weights[1] > weights[2]) {
+                        endGame(1, 'Void Advantage');
+                    } else if (weights[2] > weights[1]) {
+                        endGame(2, 'Void Advantage');
+                    } else {
+                        endGame(0, 'Stalemate');
+                    }
+                } else if (!avatarAlive[1]) {
+                    // Player 1's Avatar dead
+                    endGame(2, 'Assassination');
+                } else if (!avatarAlive[2]) {
+                    // Player 2's Avatar dead
+                    endGame(1, 'Assassination');
+                }
+                // WIN CONDITION 2: DOMAIN SUPPRESSION (Zero Weight)
+                else if (weights[1] === 0 && weights[2] > 0) {
+                    endGame(2, 'Suppression');
+                } else if (weights[2] === 0 && weights[1] > 0) {
+                    endGame(1, 'Suppression');
+                } else if (weights[1] === 0 && weights[2] === 0) {
+                    endGame(0, 'Stalemate');
+                }
+            }
+
+            function handleEndTurn() {
+                if (gameState.gameOver) return;
+
+                // Rule of One: Reset hasMoved for the player who just FINISHED their turn
+                const previousPlayer = gameState.currentPlayer;
+                gameState.board.forEach(row => {
+                    row.forEach(cell => {
+                        if (cell.piece && cell.piece.player === previousPlayer) {
+                            cell.piece.hasMoved = false;
+                            // Clear bonus range (Memory of Speed is one-turn effect)
+                            if (cell.piece.bonusRange) {
+                                cell.piece.bonusRange = 0;
+                            }
+                        }
+                    });
+                });
+
+                gameState.turnCount++;
+                gameState.soulEssence = INITIAL_SOUL_ESSENCE;
+                gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+                gameState.selectedPiece = null;
+                gameState.validMoves = [];
+
+                // Reset siphoning state for new turn
+                gameState.hasSiphonedThisTurn[gameState.currentPlayer] = false;
+                gameState.siphonAvailable = false;
+                gameState.selectedSiphonPiece = null;
+
+                // Award Aether Shards for holding shrines
+                const shrines = [[3, 0], [3, 6]];
+                shrines.forEach(([shrineRow, shrineCol]) => {
+                    const shrineCell = gameState.board[shrineRow][shrineCol];
+                    if (shrineCell.piece && shrineCell.piece.player === previousPlayer) {
+                        awardShards(previousPlayer, SHARD_REWARDS.SHRINE, 'Shrine held - Siphoning the Echo');
+                    }
+                });
+
+                // VOID BURN: Damage pieces on corrupted shrines
+                shrines.forEach(([shrineRow, shrineCol]) => {
+                    const shrineKey = `${shrineRow},${shrineCol}`;
+
+                    // Check if shrine is corrupted
+                    if (gameState.corruptedShrines.has(shrineKey)) {
+                        const shrineCell = gameState.board[shrineRow][shrineCol];
+
+                        // If piece present and belongs to player who just ended turn
+                        if (shrineCell.piece && shrineCell.piece.player === previousPlayer) {
+                            const piece = shrineCell.piece;
+                            const pieceName = PIECE_TYPES[piece.type].name;
+                            const oldHp = piece.currentHp;
+
+                            // Apply void burn damage
+                            piece.currentHp -= 1;
+
+                            // Visual feedback: Red flash on tile
+                            triggerVoidBurnEffect(shrineRow, shrineCol);
+
+                            if (piece.currentHp > 0) {
+                                // Survived void burn - award Authority
+                                gameState.playerStats[previousPlayer].authority++;
+                                addLog(`⚫🔥 Player ${previousPlayer}: ${pieceName} at (${shrineRow},${shrineCol}) suffers Void Burn! (${oldHp} → ${piece.currentHp} HP)`);
+                            } else {
+                                // Killed by void burn
+                                addLog(`⚫💀 Player ${previousPlayer}: ${pieceName} at (${shrineRow},${shrineCol}) consumed by Void Burn!`);
+                                triggerShatterEffect(shrineRow, shrineCol);
+                                shrineCell.piece = null;
+                            }
+
+                            // Recalculate domain weight
+                            calculateDomainWeights();
+                        }
+                    }
+                });
+
+                // Check for Void on ROUND completion (after Player 2 finishes)
+                const currentRound = Math.ceil(gameState.turnCount / 2);
+                if (gameState.turnCount % 2 === 0) {
+                    // Both players have acted: check for Void shrink
+                    checkVoidShrink(currentRound);
+                }
+
+                addLog(`--- Player ${previousPlayer} ended turn ${Math.ceil(gameState.turnCount / 2)} ---`);
+                addLog(`♻️ All pieces for Player ${previousPlayer} are refreshed.`);
+                renderBoard();
+                updateUI();
+            }
+
+            function checkVoidShrink(currentRound) {
+                // Determine which ring to corrupt based on round
+                let ringToCorrupt = -1;
+                if (currentRound === VOID_ROUND_INTERVAL) {
+                    ringToCorrupt = 0;  // Round 5: Outermost ring
+                } else if (currentRound === VOID_ROUND_INTERVAL * 2) {
+                    ringToCorrupt = 1;  // Round 10: Second ring
+                } else if (currentRound === VOID_ROUND_INTERVAL * 3) {
+                    ringToCorrupt = 2;  // Round 15: Third ring
+                }
+
+                if (ringToCorrupt === -1) return;  // Not a Void round
+
+                const destroyedPieces = [];
+                let shrinesConsumed = false;
+
+                // Identify and corrupt tiles based on ring
+                for (let row = 0; row < BOARD_SIZE; row++) {
+                    for (let col = 0; col < BOARD_SIZE; col++) {
+                        let shouldCorrupt = false;
+
+                        // Ring-based logic: explicit row/col checks
+                        if (ringToCorrupt === 0) {
+                            // Ring 0: row == 0 OR row == 6 OR col == 0 OR col == 6
+                            shouldCorrupt = (row === 0 || row === 6 || col === 0 || col === 6);
+                        } else if (ringToCorrupt === 1) {
+                            // Ring 1: row == 1 OR row == 5 OR col == 1 OR col == 5
+                            shouldCorrupt = (row === 1 || row === 5 || col === 1 || col === 5);
+                        } else if (ringToCorrupt === 2) {
+                            // Ring 2: row == 2 OR row == 4 OR col == 2 OR col == 4
+                            shouldCorrupt = (row === 2 || row === 4 || col === 2 || col === 4);
+                        }
+
+                        if (shouldCorrupt) {
+                            // SHRINE RESILIENCE: Shrines are IMMUNE to void destruction
+                            if (isShrine(row, col)) {
+                                // Mark shrine as corrupted (for visual + void burn)
+                                gameState.corruptedShrines.add(`${row},${col}`);
+                                shrinesConsumed = true;
+
+                                // DO NOT add to voidTiles - shrine remains playable!
+                                // DO NOT delete pieces on corrupted shrines yet (void burn handles this)
+
+                                addLog(`⚫ THE VOID CORRUPTS THE SHRINE AT (${row},${col})! Beware the darkness...`);
+                                continue;  // Skip normal void logic for shrines
+                            }
+
+                            // Normal tiles: Mark as Void
+                            gameState.voidTiles.add(`${row},${col}`);
+
+                            // Delete any piece on this tile immediately
+                            const cell = gameState.board[row][col];
+                            if (cell.piece) {
+                                destroyedPieces.push({
+                                    piece: cell.piece,
+                                    location: `(${row},${col})`,
+                                    type: PIECE_TYPES[cell.piece.type].name
+                                });
+
+                                // Shatter visual
+                                triggerShatterEffect(row, col);
+
+                                // Remove piece from board
+                                cell.piece = null;
+                            }
+                        }
+                    }
+                }
+
+                // Update domain weight immediately after deletions
+                if (destroyedPieces.length > 0) {
+                    calculateDomainWeights();
+                }
+
+                // UI Notifications
+                if (shrinesConsumed) {
+                    addLog(`✨⚫ The Shrines have been reclaimed by the Void. Authority must now be found in blood.`);
+                }
+
+                if (destroyedPieces.length > 0) {
+                    const pieceList = destroyedPieces.map(d => `${d.type} ${d.location}`).join(', ');
+
+                    // Weaver overlay message
+                    showWeaverMessage(`⚫ THE VOID CONSUMES THE WEAK\n\nRound ${currentRound}: ${pieceList}`);
+
+                    addLog(`⚫ VOID Ring ${ringToCorrupt}: ${destroyedPieces.map(d => d.type).join(', ')} consumed`);
+                } else if (ringToCorrupt >= 0) {
+                    showWeaverMessage(`⚫ THE VOID CONSUMES THE WEAK\n\nRound ${currentRound}: The corruption spreads to Ring ${ringToCorrupt}`);
+                    addLog(`⚫ The Void spreads to Ring ${ringToCorrupt} (Round ${currentRound})`);
+                }
+            }
+
+            function endGame(winner, condition) {
+                gameState.gameOver = true;
+                addLog(`🏆 Player ${winner} wins by ${condition}!`);
+
+                // Stop the timer
+                stopTimer();
+
+                // Show Trial Result overlay
+                showTrialResult(winner, condition);
+            }
+
+            function showTrialResult(winner, condition) {
+                const overlay = document.getElementById('trial-result-overlay');
+                const winnerStats = gameState.playerStats[winner] || gameState.playerStats[1];
+                const loserStats = gameState.playerStats[winner === 1 ? 2 : 1];
+
+                // Pause timer while overlay is active
+                gameState.timerPaused = true;
+
+                // Title
+                const title = document.getElementById('result-title');
+                if (winner === 1) {
+                    title.textContent = '⚡ APOTHEOSIS ACHIEVED ⚡';
+                } else if (winner === 2) {
+                    title.textContent = '⚡ APOTHEOSIS ACHIEVED ⚡';
+                } else {
+                    title.textContent = '⚫ STALEMATE ⚫';
+                }
+
+                // Verdict
+                const verdict = document.getElementById('result-verdict');
+                if (condition === 'Assassination') {
+                    verdict.innerHTML = `<strong style="color: #F59E0B;">Player ${winner}</strong> has extinguished the Origin.<br/>The Seeker falls into the Void.`;
+                } else if (condition === 'Suppression') {
+                    verdict.innerHTML = `<strong style="color: #F59E0B;">Player ${winner === 1 ? 2 : 1}</strong>'s Domain has been suppressed.<br/>They are but a whisper in the Echo.`;
+                } else if (condition === 'Void Advantage') {
+                    verdict.innerHTML = `Both Avatars fell to the Void.<br/><strong style="color: #F59E0B;">Player ${winner}</strong> prevails with superior Domain Weight.`;
+                } else if (condition === 'Temporal Dominance') {
+                    const loser = winner === 1 ? 2 : 1;
+                    verdict.innerHTML = `<strong style="color: #F59E0B;">Player ${loser}</strong> was Exiled by Time.<br/>The Abyss claims those who hesitate.`;
+                } else if (condition === 'Stalemate') {
+                    verdict.innerHTML = `<strong style="color: #A78BFA;">A Stalemate in the Echo</strong><br/>Both Seekers share equal fate.`;
+                }
+
+                // Five Pillars Display
+                const pillarsDisplay = document.getElementById('pillars-display');
+                const pillars = [
+                    { name: 'Lethality', key: 'lethality', icon: '⚔️' },
+                    { name: 'Cunning', key: 'cunning', icon: '🎭' },
+                    { name: 'Resilience', key: 'resilience', icon: '🛡️' },
+                    { name: 'Authority', key: 'authority', icon: '✨' },
+                    { name: 'Sacrifice', key: 'sacrifice', icon: '💀' }
+                ];
+
+                pillarsDisplay.innerHTML = pillars.map(p => {
+                    const value = winnerStats[p.key] || 0;
+                    return `
+                    <div style="padding: 0.75rem; background: rgba(139, 92, 246, 0.1); border-radius: 8px; text-align: center;">
+                        <div style="font-size: 1.5rem; margin-bottom: 0.25rem;">${p.icon}</div>
+                        <div style="color: #D1D5DB; font-size: 0.9rem; margin-bottom: 0.25rem;">${p.name}</div>
+                        <div style="color: #F59E0B; font-size: 1.3rem; font-weight: 700;">${value}</div>
+                    </div>
+                `;
+                }).join('');
+
+                // Lineage Prediction
+                const lineagePrediction = document.getElementById('lineage-prediction');
+                const dominantPillar = getDominantPillar(winnerStats);
+                const lineages = {
+                    lethality: { name: 'Cinder Scourge', desc: 'You bring death swiftly and without mercy.' },
+                    cunning: { name: 'Shadow Weaver', desc: 'You manipulate the board like a master strategist.' },
+                    resilience: { name: 'Iron Bastion', desc: 'You endure where others fall.' },
+                    authority: { name: 'Shrine Keeper', desc: 'You command the sacred grounds.' },
+                    sacrifice: { name: 'Ashen Martyr', desc: 'Victory through calculated loss.' }
+                };
+
+                const lineage = lineages[dominantPillar.key] || lineages.lethality;
+                const totalShards = winner === 1 ? gameState.player1Shards : (winner === 2 ? gameState.player2Shards : 0);
+
+                lineagePrediction.innerHTML = `
+                <div style="font-size: 0.9rem; color: #A78BFA; margin-bottom: 0.5rem;">LINEAGE PREDICTION</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: #F59E0B; margin-bottom: 0.5rem;">${lineage.name}</div>
+                <div style="font-size: 0.95rem; color: #D1D5DB;">High ${dominantPillar.name} detected (${dominantPillar.value})</div>
+                <div style="font-size: 0.9rem; color: #9CA3AF; margin-top: 0.5rem; font-style: italic;">${lineage.desc}</div>
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(139, 92, 246, 0.3);">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                        <div style="font-size: 1.5rem;">💎</div>
+                        <div>
+                            <div style="font-size: 0.8rem; color: #A78BFA;">RESONANCE SCORE</div>
+                            <div style="font-size: 1.8rem; font-weight: 700; color: #DDD6FE; text-shadow: 0 0 15px rgba(167, 139, 250, 0.8);">${totalShards}</div>
+                            <div style="font-size: 0.75rem; color: #9CA3AF;">Aether Shards Collected</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+                // Restart button
+                document.getElementById('restart-trial-btn').onclick = () => {
+                    location.reload();
+                };
+
+                // Show overlay
+                overlay.style.display = 'block';
+            }
+
+            function getDominantPillar(stats) {
+                const pillars = [
+                    { name: 'Lethality', key: 'lethality', value: stats.lethality },
+                    { name: 'Cunning', key: 'cunning', value: stats.cunning },
+                    { name: 'Resilience', key: 'resilience', value: stats.resilience },
+                    { name: 'Authority', key: 'authority', value: stats.authority },
+                    { name: 'Sacrifice', key: 'sacrifice', value: stats.sacrifice }
+                ];
+
+                return pillars.reduce((max, p) => p.value > max.value ? p : max, pillars[0]);
+            }
+
+            function showWeaverMessage(message, isGameEnd = false) {
+                document.getElementById('weaver-message').textContent = message;
+                const actionsEl = document.getElementById('weaver-actions');
+                actionsEl.innerHTML = '';
+
+                // Pause timer while overlay is active
+                gameState.timerPaused = true;
+
+                if (isGameEnd) {
+                    const replayBtn = document.createElement('button');
+                    replayBtn.className = 'px-6 py-2 bg-gradient-to-r from-teal-500 to-amber-500 rounded-lg font-semibold hover:from-teal-400 hover:to-amber-400 transition';
+                    replayBtn.textContent = 'Play Again';
+                    replayBtn.onclick = () => {
+                        location.reload();
+                    };
+                    actionsEl.appendChild(replayBtn);
+                } else {
+                    const okBtn = document.createElement('button');
+                    okBtn.className = 'px-6 py-2 bg-purple-500 rounded-lg font-semibold hover:bg-purple-400 transition';
+                    okBtn.textContent = 'Acknowledge';
+                    okBtn.onclick = () => {
+                        document.getElementById('weaver-overlay').classList.add('hidden');
+                        // Resume timer when overlay closes
+                        gameState.timerPaused = false;
+                    };
+                    actionsEl.appendChild(okBtn);
+                }
+
+                document.getElementById('weaver-overlay').classList.remove('hidden');
+            }
+
+            function addLog(message) {
+                const logEl = document.getElementById('game-log');
+                const entry = document.createElement('div');
+                entry.textContent = message;
+                entry.className = 'text-gray-400 text-xs';
+                logEl.insertBefore(entry, logEl.firstChild);
+
+                while (logEl.children.length > 50) {
+                    logEl.removeChild(logEl.lastChild);
+                }
+            }
+
+            function updateUI() {
+                // Domain Weight sync - INSTANT UPDATE
+                const p1Weight = gameState.domainWeights[1];
+                const p2Weight = gameState.domainWeights[2];
+
+                document.getElementById('p1-weight').textContent = p1Weight;
+                document.getElementById('p2-weight').textContent = p2Weight;
+
+                // Smooth bar width transitions
+                const p1Percentage = (p1Weight / MAX_DOMAIN_WEIGHT) * 100;
+                const p2Percentage = (p2Weight / MAX_DOMAIN_WEIGHT) * 100;
+
+                document.getElementById('p1-bar').style.width = `${p1Percentage}%`;
+                document.getElementById('p2-bar').style.width = `${p2Percentage}%`;
+
+                // Active player animation
+                const p1Bar = document.getElementById('p1-bar');
+                const p2Bar = document.getElementById('p2-bar');
+                if (gameState.currentPlayer === 1) {
+                    p1Bar.classList.add('domain-bar-active');
+                    p2Bar.classList.remove('domain-bar-active');
+                } else {
+                    p2Bar.classList.add('domain-bar-active');
+                    p1Bar.classList.remove('domain-bar-active');
+                }
+
+                // Floating badges - Void countdown accurate (ROUNDS not turns)
+                const currentRound = Math.ceil((gameState.turnCount + 1) / 2);
+                document.getElementById('turn-badge').textContent = currentRound;
+
+                // Calculate rounds until next Void
+                const nextVoidRound = Math.ceil(currentRound / VOID_ROUND_INTERVAL) * VOID_ROUND_INTERVAL;
+                const roundsUntilVoid = nextVoidRound - currentRound;
+                document.getElementById('void-badge').textContent = roundsUntilVoid;
+
+                const playerBadge = document.getElementById('current-player-badge');
+                playerBadge.innerHTML = gameState.currentPlayer === 1
+                    ? '<span class="text-amber-400">● Player 1\'s Turn</span>'
+                    : '<span class="text-teal-400">● Player 2\'s Turn</span>';
+
+                // Five Pillars
+                ['lethality', 'cunning', 'resilience', 'authority', 'sacrifice'].forEach(stat => {
+                    document.getElementById(`p1-${stat}`).textContent = gameState.playerStats[1][stat];
+                    document.getElementById(`p2-${stat}`).textContent = gameState.playerStats[2][stat];
+                });
+
+                // Soul Essence Orbs
+                const soulEl = document.getElementById('soul-essence');
+                soulEl.innerHTML = '';
+                for (let i = 0; i < INITIAL_SOUL_ESSENCE; i++) {
+                    const orb = document.createElement('div');
+                    orb.className = `soul-orb ${i >= gameState.soulEssence ? 'soul-orb-depleted' : ''}`;
+                    soulEl.appendChild(orb);
+                }
+
+                // Siphon button visibility
+                const siphonBtn = document.getElementById('siphon-button-container');
+                if (siphonBtn) {
+                    siphonBtn.style.display = gameState.siphonAvailable ? 'block' : 'none';
+                }
+            }
+
+            // Event Listeners
+            document.getElementById('end-turn-btn').addEventListener('click', handleEndTurn);
+            document.getElementById('toggle-pillars').addEventListener('click', () => {
+                const content = document.getElementById('pillars-content');
+                content.style.display = content.style.display === 'none' ? 'block' : 'none';
+            });
+
+            // Start game
+            initGame();
+        </script>
+</body>
+
+</html>
